@@ -1,0 +1,46 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: Copyright SUSE LLC
+#
+# tukit plugin: relabel the root of the new snapshot inside the
+# transaction, when a package requested an autorelabel (for example a
+# selinux-policy update touches /etc/selinux/.autorelabel).
+#
+# The snapshot is still writable here, and the labels come from the new
+# policy of the snapshot.  The running kernel may not know the new
+# types yet, so setfiles runs in setfiles_mac_t (mac_admin), checking
+# the contexts against the new policy with -c.
+#
+# The initrd (98selinux-microos) then relabels only the other file
+# systems (/var, /etc), and does not make the read-only snapshot
+# writable again.
+
+set -e
+
+MARKER=etc/selinux/.autorelabel-root-done
+
+finalize_pre()
+{
+	local root="$1"
+
+	[ -e "$root/etc/selinux/.autorelabel" ] || return 0
+	[ -x /usr/sbin/selinuxenabled ] && /usr/sbin/selinuxenabled || return 0
+
+	local SELINUXTYPE=targeted
+	# shellcheck source=/dev/null
+	. "$root/etc/selinux/config"
+
+	local policy force
+	policy="$(ls "$root/etc/selinux/$SELINUXTYPE/policy/policy."* | sort -V | tail -n 1)"
+	force="$(cat "$root/etc/selinux/.autorelabel")"
+
+	echo "Relabeling the root of the new snapshot"
+	# shellcheck disable=SC2086
+	LANG=C runcon -t setfiles_mac_t /sbin/setfiles $force -T 0 -c "$policy" -r "$root" \
+		"$root/etc/selinux/$SELINUXTYPE/contexts/files/file_contexts" "$root"
+	: > "$root/$MARKER"
+}
+
+case "$1" in
+	finalize-pre) finalize_pre "$2" ;;
+esac
