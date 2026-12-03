@@ -111,18 +111,6 @@ installed.
 %install
 %make_install
 
-%pre
-%service_add_pre printenv.service
-
-%preun
-%service_del_preun printenv.service
-
-%post
-%service_add_post printenv.service
-
-%postun
-%service_del_postun printenv.service
-
 %pre -n microos-devel-tools
 %service_add_pre microos-ro.service
 
@@ -155,7 +143,6 @@ installed.
 %files
 %dir %{_sysconfdir}/selinux
 %config %{_sysconfdir}/selinux/fixfiles_exclude_dirs
-%{_unitdir}/printenv.service
 
 %files -n man-online
 %{_bindir}/man-online
