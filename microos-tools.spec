@@ -153,6 +153,9 @@ installed.
 %dir %{_prefix}/lib/dracut
 %dir %{_prefix}/lib/dracut/modules.d
 %{_prefix}/lib/dracut/modules.d/98selinux-microos
+%dir %{_prefix}/lib/tukit
+%dir %{_prefix}/lib/tukit/plugins
+%{_prefix}/lib/tukit/plugins/20-selinux-relabel.tukit
 %{_systemdgeneratordir}/selinux-autorelabel-generator
 %{_unitdir}/systemd-tmpfiles-setup-sys.service
 

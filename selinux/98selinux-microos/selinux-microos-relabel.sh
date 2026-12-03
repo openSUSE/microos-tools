@@ -66,13 +66,24 @@ rd_microos_relabel()
             fi
         done
     fi
-    if [ $ret -eq 0 ]; then
+    # The tukit plugin 20-selinux-relabel already relabeled the root of
+    # the snapshot inside the transaction.  Relabel only the other file
+    # systems, and keep the read-only snapshot as it is
+    root_done=
+    if [ -n "$root_is_btrfs" ] && [ -e "${ROOT_SELINUX}"/etc/selinux/.autorelabel-root-done ]; then
+        root_done=y
+    fi
+    if [ $ret -eq 0 ] && [ -n "$root_done" ]; then
+        info "SELinux: root already relabeled in the transaction, relabel the rest"
+    elif [ $ret -eq 0 ]; then
         info "SELinux: mount root read-write and relabel"
         mount -o remount,rw "${ROOT_SELINUX}"
         if [ -n "$root_is_btrfs" ]; then
             oldrovalue="$(btrfs prop get "${ROOT_SELINUX}" ro | cut -d= -f2)"
             btrfs prop set "${ROOT_SELINUX}" ro false
         fi
+    fi
+    if [ $ret -eq 0 ]; then
         if ! [ -w "${ROOT_SELINUX}/etc" ]; then
             mount -o remount,rw "${ROOT_SELINUX}/etc"
         fi
@@ -85,8 +96,12 @@ rd_microos_relabel()
         . "${ROOT_SELINUX}"/etc/selinux/config
         # Marker when we had relabelled the filesystem. This is relabelled as well.
         > "${ROOT_SELINUX}"/etc/selinux/.relabelled
+        mounts="$(chroot "$ROOT_SELINUX" cut -d" " -f2 /proc/mounts)"
+        if [ -n "$root_done" ]; then
+            mounts="$(echo "$mounts" | grep -v -x /)"
+        fi
         if [ -n "$etc_is_overlay" ]; then
-            LANG=C chroot "$ROOT_SELINUX" /sbin/setfiles $FORCE -T 0 -e /var/lib/overlay -e /proc -e /sys -e /dev -e /etc "/etc/selinux/${SELINUXTYPE}/contexts/files/file_contexts" $(chroot "$ROOT_SELINUX" cut -d" " -f2 /proc/mounts)
+            LANG=C chroot "$ROOT_SELINUX" /sbin/setfiles $FORCE -T 0 -e /var/lib/overlay -e /proc -e /sys -e /dev -e /etc "/etc/selinux/${SELINUXTYPE}/contexts/files/file_contexts" $mounts
             # On overlayfs, st_dev isn't consistent so setfiles thinks it's a different mountpoint, ignoring it.
             # st_dev changes also on copy-up triggered by setfiles itself, so the only way to relabel properly
             # is to list every file explicitly.
@@ -94,9 +109,11 @@ rd_microos_relabel()
             # Work around that by visiting children first and only then the parent directories.
             LANG=C chroot "$ROOT_SELINUX" find /etc -depth -exec /sbin/setfiles $FORCE "/etc/selinux/${SELINUXTYPE}/contexts/files/file_contexts" \{\} +
         else
-            LANG=C chroot "$ROOT_SELINUX" /sbin/setfiles $FORCE -T 0 -e /proc -e /sys -e /dev "/etc/selinux/${SELINUXTYPE}/contexts/files/file_contexts" $(chroot "$ROOT_SELINUX" cut -d" " -f2 /proc/mounts)
+            LANG=C chroot "$ROOT_SELINUX" /sbin/setfiles $FORCE -T 0 -e /proc -e /sys -e /dev "/etc/selinux/${SELINUXTYPE}/contexts/files/file_contexts" $mounts
         fi
-        if [ -n "$root_is_btrfs" ]; then
+        if [ -n "$root_done" ]; then
+            rm -f "${ROOT_SELINUX}"/etc/selinux/.autorelabel-root-done
+        elif [ -n "$root_is_btrfs" ]; then
             btrfs prop set "${ROOT_SELINUX}" ro "${oldrovalue}"
         fi
     fi
