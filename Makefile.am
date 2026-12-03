@@ -1,7 +1,6 @@
 AUTOMAKE_OPTIONS = 1.6 foreign check-news dist-xz
 
-SUBDIRS = systemd-printenv selinux devel-tools import-pubring \
-	  zypp-configs
+SUBDIRS = systemd-printenv selinux devel-tools zypp-configs
 
 CLEANFILES = *~
 

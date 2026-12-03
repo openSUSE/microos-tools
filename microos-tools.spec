@@ -112,16 +112,16 @@ installed.
 %make_install
 
 %pre
-%service_add_pre printenv.service import-pubring-from-rpmdb.path import-pubring-from-rpmdb.service
+%service_add_pre printenv.service
 
 %preun
-%service_del_preun printenv.service import-pubring-from-rpmdb.path import-pubring-from-rpmdb.service
+%service_del_preun printenv.service
 
 %post
-%service_add_post printenv.service import-pubring-from-rpmdb.path import-pubring-from-rpmdb.service
+%service_add_post printenv.service
 
 %postun
-%service_del_postun printenv.service import-pubring-from-rpmdb.path import-pubring-from-rpmdb.service
+%service_del_postun printenv.service
 
 %pre -n microos-devel-tools
 %service_add_pre microos-ro.service
@@ -155,10 +155,7 @@ installed.
 %files
 %dir %{_sysconfdir}/selinux
 %config %{_sysconfdir}/selinux/fixfiles_exclude_dirs
-%{_unitdir}/import-pubring-from-rpmdb.path
-%{_unitdir}/import-pubring-from-rpmdb.service
 %{_unitdir}/printenv.service
-%{_bindir}/import-pubring-from-rpmdb
 
 %files -n man-online
 %{_bindir}/man-online
