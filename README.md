@@ -11,13 +11,6 @@ services to relabel other mountpoints during boot.
 
 There is a script for automated testing of this in test/test.sh.
 
-## systemd services
-
-### printenv.service
-
-The `printenv.service` is to debug which environment variables exist
-by default. It just calls `printenv`.
-
 ## development tools
 
 * microos-rw: switches the root file system to read-write
