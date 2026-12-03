@@ -13,11 +13,6 @@ There is a script for automated testing of this in test/test.sh.
 
 ## systemd services
 
-### import-pubring-from-rpmdb.service
-
-The `import-pubring-from-rpmdb.service` imports the keys from rpmdb int
-`/etc/systemd/import-pubring.gpg`.
-
 ### printenv.service
 
 The `printenv.service` is to debug which environment variables exist
