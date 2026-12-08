@@ -167,21 +167,21 @@ installed.
 %files -n zypp-no-recommends
 %dir %{_prefix}/etc/zypp
 %dir %{_prefix}/etc/zypp/zypp.conf.d
-%{_prefix}/etc/zypp/zypp.conf.d/no-recommends.conf
+%{_prefix}/etc/zypp/zypp.conf.d/50-no-recommends.conf
 
 %files -n zypp-excludedocs
 %dir %{_prefix}/etc/zypp
 %dir %{_prefix}/etc/zypp/zypp.conf.d
-%{_prefix}/etc/zypp/zypp.conf.d/excludedocs.conf
+%{_prefix}/etc/zypp/zypp.conf.d/50-excludedocs.conf
 
 %files -n zypp-no-multiversion
 %dir %{_prefix}/etc/zypp
 %dir %{_prefix}/etc/zypp/zypp.conf.d
-%{_prefix}/etc/zypp/zypp.conf.d/no-multiversion.conf
+%{_prefix}/etc/zypp/zypp.conf.d/50-no-multiversion.conf
 
 %files -n zypp-single-rpmtrans
 %dir %{_prefix}/etc/zypp
 %dir %{_prefix}/etc/zypp/zypp.conf.d
-%{_prefix}/etc/zypp/zypp.conf.d/single-rpmtrans.conf
+%{_prefix}/etc/zypp/zypp.conf.d/50-single-rpmtrans.conf
 
 %changelog
